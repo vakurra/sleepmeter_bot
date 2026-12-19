@@ -1,6 +1,6 @@
 aiogram
 python-dotenv
-sqlalchemy
+sqlalchemy[asyncio]
 asyncpg
 psycopg[binary]
 alembic
