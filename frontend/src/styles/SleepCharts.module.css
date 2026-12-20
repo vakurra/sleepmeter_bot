@@ -1,0 +1,14 @@
+.chartSection {
+  margin-bottom: 16px;
+  padding: 18px 16px 14px;
+}
+
+.chartSection h2 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.chartSection canvas {
+  width: 100% !important;
+}

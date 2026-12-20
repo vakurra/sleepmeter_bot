@@ -1,0 +1,42 @@
+.periodSelector {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 14px;
+  padding: 4px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .06);
+  backdrop-filter: blur(14px);
+}
+
+.periodIndicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  border-radius: 10px;
+  box-shadow: 0 0 20px var(--accent-soft);
+  transition: transform 350ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.periodSelector[data-period="30"] .periodIndicator {
+  transform: translateX(100%);
+}
+
+.periodButton {
+  position: relative;
+  z-index: 1;
+  padding: 10px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}

@@ -1,0 +1,113 @@
+.timePickerOverlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  backdrop-filter: blur(8px);
+  z-index: 200;
+}
+
+.timePicker {
+  width: 300px;
+  padding: 24px;
+  border-radius: 22px;
+}
+
+.timePickerTitle {
+  margin-bottom: 20px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.timePickerBody {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+}
+
+.timePickerSelection {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 68px;
+  height: 44px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 10px;
+  background: rgba(79, 145, 223, .08);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wheel {
+  width: 70px;
+  height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  padding: 68px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wheelItem {
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  scroll-snap-align: center;
+  color: var(--text);
+  opacity: .25;
+  transform: scale(.82);
+  transition: opacity .18s, transform .18s, color .18s, font-weight .18s;
+}
+
+.wheelItemNear {
+  opacity: .6;
+  transform: scale(.92);
+}
+
+.wheelItemSelected {
+  opacity: 1;
+  color: var(--accent);
+  font-weight: 600;
+  transform: scale(1.12);
+  text-shadow: 0 0 10px var(--accent-soft);
+}
+
+.separator {
+  font-size: 32px;
+  font-weight: 700;
+  transform: translateY(-2px);
+}
+
+.timePickerButtons {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.timePickerButtons button {
+  flex: 1;
+  padding: 12px 0;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s, transform .15s;
+}
+
+.timePickerButtons button:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-soft);
+}
+
+.timePickerButtons button:active {
+  transform: scale(.98);
+}

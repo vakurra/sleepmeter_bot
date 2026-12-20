@@ -20,6 +20,81 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: sleepmeter_redis
+
+    restart: unless-stopped
+
+    command: redis-server --appendonly yes
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: sleepmeter_rabbitmq
+
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: docker/prod/Dockerfile
+
+    container_name: sleepmeter_celery_worker
+
+    env_file:
+      - .env
+
+    restart: unless-stopped
+
+    command: celery -A backend.tasks.celery_app:celery_app worker --loglevel=INFO --pool=solo --concurrency=1
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_beat:
+    build:
+      context: .
+      dockerfile: docker/prod/Dockerfile
+
+    container_name: sleepmeter_celery_beat
+
+    env_file:
+      - .env
+
+    restart: unless-stopped
+
+    command: celery -A backend.tasks.celery_app:celery_app beat --loglevel=INFO
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   bot:
     build:
       context: .
@@ -34,6 +109,8 @@ services:
 
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   web:
@@ -50,7 +127,7 @@ services:
 
     working_dir: /app
 
-    command: uvicorn web.app:app --host 0.0.0.0 --port 8000
+    command: uvicorn backend.api.app:app --host 0.0.0.0 --port 8000
 
     ports:
       - "127.0.0.1:8000:8000"
@@ -61,3 +138,4 @@ services:
 
 volumes:
   postgres_data:
+  redis_data:

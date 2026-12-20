@@ -4,9 +4,9 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from database.session import DATABASE_URL
-from database.base import Base
-from database.models import Ad, SleepRecord, User
+from backend.db.session import DATABASE_URL
+from backend.db.base import Base
+from backend.db.models import Ad, SleepRecord, User
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

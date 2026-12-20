@@ -23,6 +23,121 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: sleepmeter_redis
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: sleepmeter_rabbitmq
+
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: docker/dev/Dockerfile
+
+    container_name: sleepmeter_celery_worker
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    working_dir: /app
+
+    volumes:
+      - .:/app
+
+    command: celery -A backend.tasks.celery_app:celery_app worker --loglevel=INFO --pool=solo --concurrency=1
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_beat:
+    build:
+      context: .
+      dockerfile: docker/dev/Dockerfile
+
+    container_name: sleepmeter_celery_beat
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    working_dir: /app
+
+    volumes:
+      - .:/app
+
+    command: celery -A backend.tasks.celery_app:celery_app beat --loglevel=INFO
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    image: node:24-alpine
+    container_name: sleepmeter_frontend
+
+    working_dir: /workspace/frontend
+
+    volumes:
+      - .:/workspace
+
+    command: sh -c "npm ci && npm run build -- --watch"
+
+  backend_tests:
+    profiles:
+      - test
+
+    build:
+      context: .
+      dockerfile: docker/dev/Dockerfile
+
+    container_name: sleepmeter_backend_tests
+
+    env_file:
+      - .env
+
+    working_dir: /app
+
+    volumes:
+      - .:/app
+
+    command: python3 -B -m unittest discover -s tests -v
+
   bot:
     build:
       context: .
@@ -40,10 +155,12 @@ services:
     volumes:
       - .:/app
 
-    command: watchfiles "python main.py"
+    command: watchfiles "python -m backend.bootstrap.main"
 
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   web:
@@ -63,7 +180,7 @@ services:
     volumes:
       - .:/app
 
-    command: watchfiles "uvicorn web.app:app --host 0.0.0.0 --port 8000"
+    command: watchfiles "uvicorn backend.api.app:app --host 0.0.0.0 --port 8000"
 
     ports:
       - "8000:8000"

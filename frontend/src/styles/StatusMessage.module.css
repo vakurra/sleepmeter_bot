@@ -1,0 +1,21 @@
+.statusMessage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  color: var(--muted);
+}
+
+.statusMessage button {
+  padding: 7px 12px;
+  border: 1px solid var(--surface-border);
+  border-radius: 9px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}

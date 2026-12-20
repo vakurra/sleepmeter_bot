@@ -5,3 +5,7 @@ __pycache__/
 .vscode/
 sleepmeter_bot.service
 sleepmeter_bot_api.service
+celerybeat-schedule
+celerybeat-schedule.*
+AGENTS.md
+REFACTORING_ROADMAP.md

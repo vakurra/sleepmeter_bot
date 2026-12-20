@@ -1,0 +1,47 @@
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.summaryCard {
+  min-width: 0;
+  padding: 16px;
+}
+
+.summaryLabel {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.summaryCard strong {
+  display: block;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.filledDays {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.filledDays strong {
+  color: var(--text);
+}
+
+@media (max-width: 380px) {
+  .summary {
+    gap: 8px;
+  }
+  .summaryCard {
+    padding: 14px 12px;
+  }
+  .summaryCard strong {
+    font-size: 18px;
+  }
+}

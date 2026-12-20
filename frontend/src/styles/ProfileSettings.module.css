@@ -1,0 +1,130 @@
+.profileSettings {
+  margin-top: 1px;
+}
+
+.settingRow {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--grid);
+  user-select: none;
+}
+
+.settingRow:last-child {
+  border-bottom: none;
+}
+
+.settingName {
+  color: var(--muted);
+}
+
+.settingDropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+
+.settingDropdown:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-soft);
+}
+
+.settingDropdown::after {
+  content: "▾";
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  cursor: pointer;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: var(--background-glow);
+  border-radius: 999px;
+  transition: .25s;
+  cursor: pointer;
+}
+
+.switch input:checked + .slider {
+  background: var(--accent-deep);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  transition: .25s;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 110px;
+  overflow: hidden;
+  border-radius: 14px;
+  z-index: 100;
+}
+
+.dropdownContent {
+  max-height: 240px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.dropdownItem:hover {
+  background: var(--accent-soft);
+}
+
+.selected {
+  color: var(--accent);
+  font-weight: 600;
+}
