@@ -7,11 +7,13 @@ from aiogram.types import (
     InputRichBlockSectionHeading,
     InputRichBlockTable,
     InputRichBlockParagraph,
+    InputRichBlockDetails,
     RichBlockTableCell,
     RichTextBold,
     RichTextCode,
     RichTextCustomEmoji,
     RichTextItalic,
+    RichTextMarked,
     RichTextStrikethrough,
     RichTextUnderline,
 )
@@ -74,8 +76,9 @@ class TextService:
             ("**", RichTextBold),
             ("__", RichTextUnderline),
             ("~~", RichTextStrikethrough),
-            ("*", RichTextItalic),
             ("```", RichTextCode),
+            ("==", RichTextMarked),
+            ("*", RichTextItalic),
         )
 
         result = []
@@ -299,4 +302,19 @@ class TextService:
 
         return InputRichBlockParagraph(
             text=self.rich(key, **kwargs),
+        )
+
+    def details(
+        self,
+        summary_key: str,
+        blocks: list,
+        *,
+        is_open: bool = False,
+        **kwargs: Any,
+    ) -> InputRichBlockDetails:
+        """Создает сворачиваемый блок Rich Message."""
+        return InputRichBlockDetails(
+            summary=self.rich(summary_key, **kwargs),
+            blocks=blocks,
+            is_open=is_open,
         )

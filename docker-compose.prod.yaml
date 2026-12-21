@@ -1,19 +1,21 @@
-services:
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
+services:
   postgres:
     image: postgres:17-alpine
     container_name: sleepmeter_bot_db
-
     restart: unless-stopped
-
+    logging: *default-logging
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
@@ -23,14 +25,11 @@ services:
   redis:
     image: redis:7-alpine
     container_name: sleepmeter_redis
-
     restart: unless-stopped
-
+    logging: *default-logging
     command: redis-server --appendonly yes
-
     volumes:
       - redis_data:/data
-
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -40,13 +39,11 @@ services:
   rabbitmq:
     image: rabbitmq:4-management
     container_name: sleepmeter_rabbitmq
-
     restart: unless-stopped
-
+    logging: *default-logging
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
-
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -57,16 +54,12 @@ services:
     build:
       context: .
       dockerfile: docker/prod/Dockerfile
-
     container_name: sleepmeter_celery_worker
-
     env_file:
       - .env
-
     restart: unless-stopped
-
-    command: celery -A backend.tasks.celery_app:celery_app worker --loglevel=INFO --pool=solo --concurrency=1
-
+    logging: *default-logging
+    command: celery -A backend.tasks.celery_app:celery_app worker --loglevel=WARNING --pool=solo --concurrency=1
     depends_on:
       postgres:
         condition: service_healthy
@@ -79,16 +72,12 @@ services:
     build:
       context: .
       dockerfile: docker/prod/Dockerfile
-
     container_name: sleepmeter_celery_beat
-
     env_file:
       - .env
-
     restart: unless-stopped
-
-    command: celery -A backend.tasks.celery_app:celery_app beat --loglevel=INFO
-
+    logging: *default-logging
+    command: celery -A backend.tasks.celery_app:celery_app beat --loglevel=WARNING
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -99,14 +88,11 @@ services:
     build:
       context: .
       dockerfile: docker/prod/Dockerfile
-
     container_name: sleepmeter_bot
-
     env_file:
       - .env
-
     restart: unless-stopped
-
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -117,21 +103,15 @@ services:
     build:
       context: .
       dockerfile: docker/prod/Dockerfile
-
     container_name: sleepmeter_web
-
     restart: unless-stopped
-
+    logging: *default-logging
     env_file:
       - .env
-
     working_dir: /app
-
-    command: uvicorn backend.api.app:app --host 0.0.0.0 --port 8000
-
+    command: uvicorn backend.api.app:app --host 0.0.0.0 --port 8000 --no-access-log --log-level warning
     ports:
       - "127.0.0.1:8000:8000"
-
     depends_on:
       postgres:
         condition: service_healthy

@@ -1,12 +1,19 @@
 import unittest
+from datetime import date, time
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+from backend.application.statistics import SleepRecordData, StatisticsResult
+from backend.bot.handlers.statistics import send_statistics
 from backend.bot.states import FeedbackStates, SleepRecordStates
 from backend.bot.handlers.admin.ads import ad_callback
 from backend.bot.handlers.admin.users import show_users_page
 from backend.bot.handlers.feedback import cancel_feedback, start_feedback, start_feedback_reply
+from backend.bot.handlers.faq import show_faq
+from backend.bot.handlers.channel import show_channel
 from backend.bot.handlers.sleep import manual_sleep_start
+from backend.bot.services.text import TextService
+from backend.domain.statistics import SleepStatisticsSummary
 
 
 class FakeState:
@@ -43,6 +50,144 @@ class FakeText:
 
 
 class TelegramHandlerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_blog_sends_channel_link(self) -> None:
+        """Проверяет приглашение в канал из кнопки «Блог»."""
+
+        message = SimpleNamespace(answer=AsyncMock())
+
+        await show_channel(message, TextService())
+
+        message.answer.assert_awaited_once()
+        keyboard = message.answer.await_args.kwargs["reply_markup"]
+        button = keyboard.inline_keyboard[0][0]
+        self.assertEqual(button.url, "https://t.me/sleepmeter")
+
+    async def test_faq_sends_instruction_rich_message(self) -> None:
+        """Проверяет ответ FAQ с заголовком, divider и инструкциями."""
+
+        message = SimpleNamespace(answer_rich=AsyncMock())
+
+        await show_faq(message, TextService())
+
+        rich_message = message.answer_rich.await_args.args[0]
+        self.assertEqual(rich_message.blocks[1].type, "divider")
+        self.assertGreaterEqual(len(rich_message.blocks), 3)
+
+    async def test_successful_payment_notifies_admin(self) -> None:
+        """Проверяет уведомление администратора после успешного доната."""
+
+        message = SimpleNamespace(
+            from_user=SimpleNamespace(
+                id=42,
+                full_name="Иван",
+                username="ivan",
+            ),
+            successful_payment=SimpleNamespace(
+                total_amount=50,
+                currency="XTR",
+                telegram_payment_charge_id="charge-123",
+            ),
+            bot=SimpleNamespace(send_message=AsyncMock()),
+            answer=AsyncMock(),
+        )
+        admin_service = SimpleNamespace(get_admin_ids=AsyncMock(return_value=[7]))
+
+        with patch(
+            "backend.bot.handlers.settings.AdminApplicationService",
+            return_value=admin_service,
+        ):
+            from backend.bot.handlers.settings import successful_payment
+
+            await successful_payment(message, TextService())
+
+        message.bot.send_message.assert_awaited_once()
+        self.assertIn("50 XTR", message.bot.send_message.await_args.kwargs["text"])
+        message.answer.assert_awaited_once()
+
+    @staticmethod
+    def empty_statistics() -> StatisticsResult:
+        """Возвращает пустой результат статистики для handler-теста."""
+
+        return StatisticsResult(
+            period_days=7,
+            summary=SleepStatisticsSummary(
+                filled_days=0,
+                total_duration=0,
+                average_duration=None,
+                average_rating=None,
+            ),
+            records=(),
+        )
+
+    async def test_statistics_sends_two_closed_period_sections(self) -> None:
+        """Проверяет единое сообщение при отсутствии записей за оба периода."""
+
+        service = SimpleNamespace(
+            get=AsyncMock(
+                side_effect=[self.empty_statistics(), self.empty_statistics()],
+            ),
+        )
+        message = SimpleNamespace(
+            from_user=SimpleNamespace(id=42),
+            chat=SimpleNamespace(id=42),
+            bot=AsyncMock(),
+        )
+
+        with patch(
+            "backend.bot.handlers.statistics.StatisticsApplicationService",
+            return_value=service,
+        ):
+            await send_statistics(message, TextService())
+
+        service.get.assert_any_await(user_id=42, days=7)
+        service.get.assert_any_await(user_id=42, days=30)
+        rich_message = message.bot.await_args.args[0].rich_message
+        details = [block for block in rich_message.blocks if block.type == "details"]
+        self.assertEqual(len(details), 2)
+        self.assertTrue(all(not block.is_open for block in details))
+
+    async def test_statistics_keeps_month_records_when_week_is_empty(self) -> None:
+        """Проверяет независимое отображение месяца при пустой неделе."""
+
+        month_result = StatisticsResult(
+            period_days=30,
+            summary=SleepStatisticsSummary(
+                filled_days=1,
+                total_duration=480,
+                average_duration=480,
+                average_rating=5,
+            ),
+            records=(
+                SleepRecordData(
+                    record_date=date(2026, 12, 20),
+                    sleep_start=time(23, 0),
+                    sleep_end=time(7, 0),
+                    sleep_duration=480,
+                    sleep_rating=5,
+                ),
+            ),
+        )
+        service = SimpleNamespace(
+            get=AsyncMock(side_effect=[self.empty_statistics(), month_result]),
+        )
+        message = SimpleNamespace(
+            from_user=SimpleNamespace(id=42),
+            chat=SimpleNamespace(id=42),
+            bot=AsyncMock(),
+        )
+
+        with patch(
+            "backend.bot.handlers.statistics.StatisticsApplicationService",
+            return_value=service,
+        ):
+            await send_statistics(message, TextService())
+
+        rich_message = message.bot.await_args.args[0].rich_message
+        details = [block for block in rich_message.blocks if block.type == "details"]
+        self.assertEqual(len(details), 2)
+        self.assertEqual(len(details[0].blocks[0].cells), 1)
+        self.assertGreater(len(details[1].blocks[0].cells), 1)
+
     async def test_feedback_start_enters_message_state(self) -> None:
         """Проверяет переход начала feedback flow в message state."""
 

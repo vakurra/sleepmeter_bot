@@ -25,3 +25,23 @@ class LocalizationTests(unittest.TestCase):
         self.assertIn("С возвращением", message)
         self.assertIn("Вадим", message)
         self.assertNotEqual(message, "start-return")
+
+    def test_details_uses_russian_summary_and_closed_state(self) -> None:
+        """Создает сворачиваемый Rich Block с русским заголовком."""
+
+        text = TextService()
+        details = text.details(
+            "statistics-week-table-title",
+            [text.paragraph("statistics-title")],
+        )
+
+        self.assertIn("Записи за последнюю неделю", str(details.summary))
+        self.assertFalse(details.is_open)
+
+    def test_marked_text_pattern_is_supported(self) -> None:
+        """Преобразует текст между == в RichTextMarked."""
+
+        blocks = TextService().rich_text("==выделенный текст==")
+
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(blocks[0].type, "marked")

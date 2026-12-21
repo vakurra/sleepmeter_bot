@@ -1,14 +1,11 @@
-from aiogram import F, Router, Bot, html
-from aiogram.exceptions import TelegramBadRequest
-from aiogram.filters import Command, CommandObject
+from aiogram import F, Router, html
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, LabeledPrice, Message, PreCheckoutQuery
+from aiogram.types import CallbackQuery, Message
 
 from backend.application.admin import AdminApplicationService
-from backend.bot.callbacks import decode_feedback_reply, decode_support_amount
+from backend.bot.callbacks import decode_feedback_reply
 from backend.bot.keyboards.inline.feedback import (
     get_feedback_kb,
-    get_support_options,
     get_feedback_answer_kb,
     get_feedback_answer_cancel_kb,
 )
@@ -24,71 +21,12 @@ feedback_admin_router = Router()
 feedback_admin_router.message.middleware(AdminMiddleware())
 feedback_admin_router.callback_query.middleware(AdminMiddleware())
 
-@feedback_router.message(F.text == "Обратная связь")
+@feedback_router.message(F.text == "Поддержка")
 async def start_feedback(message: Message, state: FSMContext, text: TextService):
     """Начинает отправку обратной связи."""
 
     await state.set_state(FeedbackStates.message)
     await message.answer(text("feedback-start"), reply_markup=get_feedback_kb())
-
-
-@feedback_router.callback_query(FeedbackStates.message, F.data == "support_dev")
-async def choose_support(call: CallbackQuery, state: FSMContext, text: TextService):
-    """Открывает выбор суммы поддержки."""
-
-    await state.clear()
-    await call.message.edit_text(text("feedback-support"), reply_markup=get_support_options())
-    await call.answer()
-
-
-@feedback_router.callback_query(F.data == "support_back")
-async def support_back(call: CallbackQuery, state: FSMContext, text: TextService):
-    """Возвращает пользователя к отправке обратной связи."""
-
-    await state.set_state(FeedbackStates.message)
-    await call.message.edit_text(text("feedback-start"), reply_markup=get_feedback_kb())
-    await call.answer()
-
-
-@feedback_router.callback_query(F.data.startswith("support_amount:"))
-async def support_dev(call: CallbackQuery, text: TextService):
-    """Создает счет на поддержку проекта."""
-
-    amount = decode_support_amount(call.data)
-    if amount is None:
-        await call.answer()
-        return
-    await call.answer()
-
-    await call.bot.send_invoice(
-        chat_id=call.from_user.id,
-        title=text("support-payment-title"),
-        description=text("support-payment-description"),
-        payload=f"support_{amount}",
-        provider_token="",
-        currency="XTR",
-        prices=[
-            LabeledPrice(
-                label=text("support-payment-label"),
-                amount=amount,
-            )
-        ],
-    )
-
-
-@feedback_router.pre_checkout_query()
-async def process_pre_checkout(pre_checkout_query: PreCheckoutQuery):
-    
-    await pre_checkout_query.answer(ok=True)
-
-
-@feedback_router.message(F.successful_payment)
-async def successful_payment(message: Message, text: TextService):
-    
-    await message.answer(
-        text("support-payment-success"),
-        message_effect_id="5159385139981059251",
-    )
 
 
 @feedback_router.message(FeedbackStates.message)
@@ -127,43 +65,6 @@ async def cancel_feedback(call: CallbackQuery, state: FSMContext, text: TextServ
     await state.clear()
     await call.message.edit_text(text("feedback-cancelled"))
     await call.answer()
-
-
-@feedback_router.message(Command("refund"))
-async def cmd_refund(
-    message: Message,
-    bot: Bot,
-    command: CommandObject,
-    text: TextService,
-):
-    """Возвращает звезды по ID транзакции."""
-
-    transaction_id = command.args
-
-    if transaction_id is None:
-        await message.answer(text("refund-missing-id"))
-        return
-
-    try:
-        await bot.refund_star_payment(
-            user_id=message.from_user.id,
-            telegram_payment_charge_id=transaction_id,
-        )
-
-        await message.answer(text("refund-success"))
-
-    except TelegramBadRequest as e:
-        if "CHARGE_ALREADY_REFUNDED" in e.message:
-            await message.answer(text("refund-already-refunded"))
-        else:
-            await message.answer(text("refund-invalid-id"))
-
-
-@feedback_router.message(Command("paysupport"))
-async def cmd_paysupport(message: Message, text: TextService):
-    """Информация о возврате звезд."""
-
-    await message.answer(text("paysupport"))
 
 
 @feedback_admin_router.callback_query(F.data.startswith("feedback_reply:"))

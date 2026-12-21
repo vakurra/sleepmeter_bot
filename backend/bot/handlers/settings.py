@@ -1,22 +1,146 @@
 from datetime import time
 
-from aiogram import F, Router
-from aiogram.types import CallbackQuery, InputRichMessage, Message
+from aiogram import F, Router, Bot, html
+from aiogram.exceptions import TelegramBadRequest
+from aiogram.filters import Command, CommandObject
+from aiogram.types import (
+    CallbackQuery,
+    InputRichBlockDivider,
+    InputRichMessage,
+    LabeledPrice,
+    Message,
+    PreCheckoutQuery,
+)
 
 from backend.application.errors import UserNotFoundError
+from backend.application.admin import AdminApplicationService
 from backend.application.profile import (
     ProfileApplicationService,
     UpdateProfileCommand,
 )
+from backend.bot.callbacks import decode_support_amount
 from backend.bot.keyboards.inline.settings import (
     get_settings_kb,
     get_settings_reminder_time_kb,
     get_settings_utc_offset_kb,
+    get_support_options,
 )
 from backend.bot.services.text import TextService
 
 
 settings_router = Router()
+
+
+@settings_router.callback_query(F.data == "support_dev")
+async def choose_support(call: CallbackQuery, text: TextService):
+    """Открывает выбор суммы поддержки из настроек."""
+
+    await call.message.edit_text(
+        text("feedback-support"),
+        reply_markup=get_support_options(),
+    )
+    await call.answer()
+
+
+@settings_router.callback_query(F.data == "support_back")
+async def support_back(call: CallbackQuery, text: TextService):
+    """Возвращает пользователя к настройкам."""
+
+    await edit_settings(call, text)
+
+
+@settings_router.callback_query(F.data.startswith("support_amount:"))
+async def support_dev(call: CallbackQuery, text: TextService):
+    """Создает счет на поддержку проекта."""
+
+    amount = decode_support_amount(call.data)
+    if amount is None:
+        await call.answer()
+        return
+    await call.answer()
+
+    await call.bot.send_invoice(
+        chat_id=call.from_user.id,
+        title=text("support-payment-title"),
+        description=text("support-payment-description"),
+        payload=f"support_{amount}",
+        provider_token="",
+        currency="XTR",
+        prices=[
+            LabeledPrice(
+                label=text("support-payment-label"),
+                amount=amount,
+            )
+        ],
+    )
+
+
+@settings_router.pre_checkout_query()
+async def process_pre_checkout(pre_checkout_query: PreCheckoutQuery):
+    """Подтверждает предварительную проверку платежа."""
+
+    await pre_checkout_query.answer(ok=True)
+
+
+@settings_router.message(F.successful_payment)
+async def successful_payment(message: Message, text: TextService):
+    """Подтверждает успешную оплату поддержки."""
+
+    payment = message.successful_payment
+    admin_text = text(
+        "support-payment-admin",
+        full_name=html.quote(message.from_user.full_name),
+        username=html.quote(message.from_user.username or "нет"),
+        user_id=message.from_user.id,
+        amount=payment.total_amount,
+        currency=payment.currency,
+        transaction_id=payment.telegram_payment_charge_id,
+    )
+
+    for admin_id in await AdminApplicationService().get_admin_ids():
+        await message.bot.send_message(chat_id=admin_id, text=admin_text)
+
+    await message.answer(
+        text("support-payment-success"),
+        message_effect_id="5159385139981059251",
+    )
+
+
+@settings_router.message(Command("refund"))
+async def cmd_refund(
+    message: Message,
+    bot: Bot,
+    command: CommandObject,
+    text: TextService,
+):
+    """Возвращает звезды по ID транзакции."""
+
+    transaction_id = command.args
+
+    if transaction_id is None:
+        await message.answer(text("refund-missing-id"))
+        return
+
+    try:
+        await bot.refund_star_payment(
+            user_id=message.from_user.id,
+            telegram_payment_charge_id=transaction_id,
+        )
+
+        await message.answer(text("refund-success"))
+
+    except TelegramBadRequest as e:
+        if "CHARGE_ALREADY_REFUNDED" in e.message:
+            await message.answer(text("refund-already-refunded"))
+        else:
+            await message.answer(text("refund-invalid-id"))
+
+
+@settings_router.message(Command("paysupport"))
+async def cmd_paysupport(message: Message, text: TextService):
+    """Информация о возврате звезд."""
+
+    await message.answer(text("paysupport"))
 
 
 def get_settings_table(user, text: TextService):
@@ -55,6 +179,7 @@ async def send_settings(message: Message, text: TextService):
     rich_message = InputRichMessage(
         blocks=[
             text.heading("settings-title"),
+            InputRichBlockDivider(),
             get_settings_table(user, text),
         ],
     )
@@ -75,6 +200,7 @@ async def edit_settings(call: CallbackQuery, text: TextService, success_text: st
     rich_message = InputRichMessage(
         blocks=[
             text.heading("settings-title"),
+            InputRichBlockDivider(),
             get_settings_table(user, text),
         ],
     )

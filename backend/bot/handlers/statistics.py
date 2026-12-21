@@ -1,25 +1,22 @@
 from aiogram import F, Router
 from aiogram.methods import SendRichMessage
-from aiogram.types import Message, InputRichMessage
+from aiogram.types import InputRichBlockDivider, InputRichMessage, Message
 
-from backend.application.statistics import StatisticsApplicationService
+from backend.application.statistics import StatisticsApplicationService, StatisticsResult
 from backend.bot.services.text import TextService
 
 
 statistics_router = Router()
 
 
-async def send_statistics(message: Message, days: int, text: TextService):
-    """Формирует и отправляет статистику сна за указанный период."""
-
-    result = await StatisticsApplicationService().get(
-        user_id=message.from_user.id,
-        days=days,
-    )
-
-    if not result.records:
-        await message.answer(text("statistics-empty", days=days))
-        return
+def build_statistics_blocks(
+    result: StatisticsResult,
+    days: int,
+    period_title_key: str,
+    table_title_key: str,
+    text: TextService,
+) -> list:
+    """Формирует блоки статистики и сворачиваемую таблицу периода."""
 
     summary = result.summary
     average_duration = summary.average_duration or 0
@@ -52,26 +49,65 @@ async def send_statistics(message: Message, days: int, text: TextService):
             f"{rating}"
         )
 
+    return [
+        text.heading(period_title_key, size=2),
+        text.paragraph(
+            "statistics-filled-days",
+            filled_days=len(result.records),
+            days=days,
+        ),
+        text.paragraph(
+            "statistics-average-duration",
+            average_duration=average_duration_text,
+        ),
+        text.paragraph(
+            "statistics-average-rating",
+            average_rating=summary.average_rating or 0,
+        ),
+        text.details(
+            table_title_key,
+            [
+                text.table(
+                    "statistics-table",
+                    striped=True,
+                    rows="\n".join(rows),
+                ),
+            ],
+            is_open=False,
+        ),
+    ]
+
+
+async def send_statistics(message: Message, text: TextService):
+    """Формирует и отправляет общую статистику за неделю и месяц."""
+
+    service = StatisticsApplicationService()
+    week_result = await service.get(
+        user_id=message.from_user.id,
+        days=7,
+    )
+    month_result = await service.get(
+        user_id=message.from_user.id,
+        days=30,
+    )
+
     rich_message = InputRichMessage(
         blocks=[
-            text.heading("statistics-title", days=days),
-            text.paragraph(
-                "statistics-filled-days",
-                filled_days=len(result.records),
-                days=days,
+            text.heading("statistics-title"),
+            InputRichBlockDivider(),
+            *build_statistics_blocks(
+                week_result,
+                7,
+                "statistics-week-title",
+                "statistics-week-table-title",
+                text,
             ),
-            text.paragraph(
-                "statistics-average-duration",
-                average_duration=average_duration_text,
-            ),
-            text.paragraph(
-                "statistics-average-rating",
-                average_rating=summary.average_rating,
-            ),
-            text.table(
-                "statistics-table",
-                striped=True,
-                rows="\n".join(rows),
+            *build_statistics_blocks(
+                month_result,
+                30,
+                "statistics-month-title",
+                "statistics-month-table-title",
+                text,
             ),
         ],
     )
@@ -84,15 +120,8 @@ async def send_statistics(message: Message, days: int, text: TextService):
     )
 
 
-@statistics_router.message(F.text == "Статистика за 7 дней")
-async def get_week_statistics(message: Message, text: TextService):
-    """Отправляет статистику сна за последние 7 дней."""
+@statistics_router.message(F.text == "Статистика")
+async def get_statistics(message: Message, text: TextService):
+    """Отправляет статистику сна за последнюю неделю и месяц."""
 
-    await send_statistics(message, 7, text)
-
-
-@statistics_router.message(F.text == "Статистика за месяц")
-async def get_month_statistics(message: Message, text: TextService):
-    """Отправляет статистику сна за последние 30 дней."""
-
-    await send_statistics(message, 30, text)
+    await send_statistics(message, text)
