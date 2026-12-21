@@ -17,7 +17,19 @@ export function ProfileSettings({ profile, onReload }: ProfileSettingsProps) {
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [utcOffset, setUtcOffset] = useState(profile.utc_offset);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(
+    profile.notifications_enabled,
+  );
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setUtcOffset(profile.utc_offset);
+  }, [profile.utc_offset]);
+
+  useEffect(() => {
+    setNotificationsEnabled(profile.notifications_enabled);
+  }, [profile.notifications_enabled]);
 
   useEffect(() => {
     const closeOutside = (event: MouseEvent) => {
@@ -55,19 +67,24 @@ export function ProfileSettings({ profile, onReload }: ProfileSettingsProps) {
             setTimezoneOpen((current) => !current);
           }}
         >
-          {formatUtcOffset(profile.utc_offset)}
+          {formatUtcOffset(utcOffset)}
         </button>
         {timezoneOpen && (
           <div className={`${styles.dropdown} ${appStyles.glass}`}>
             <div className={styles.dropdownContent}>
               {Array.from({ length: 19 }, (_, index) => index - 6).map((offset) => (
                 <button
-                  className={`${styles.dropdownItem} ${offset === profile.utc_offset ? styles.selected : ""}`}
+                  className={`${styles.dropdownItem} ${offset === utcOffset ? styles.selected : ""}`}
                   key={offset}
                   type="button"
                   onClick={() => {
                     setTimezoneOpen(false);
-                    void save({ utc_offset: offset });
+                    setUtcOffset(offset);
+                    void save({ utc_offset: offset }).then((success) => {
+                      if (!success) {
+                        setUtcOffset(profile.utc_offset);
+                      }
+                    });
                   }}
                 >
                   {formatUtcOffset(offset)}
@@ -89,10 +106,18 @@ export function ProfileSettings({ profile, onReload }: ProfileSettingsProps) {
         <span className={styles.settingName}>Уведомления</span>
         <label className={styles.switch}>
           <input
-            checked={profile.notifications_enabled}
+            checked={notificationsEnabled}
             disabled={saving}
             type="checkbox"
-            onChange={(event) => void save({ notifications_enabled: event.target.checked })}
+            onChange={(event) => {
+              const nextValue = event.target.checked;
+              setNotificationsEnabled(nextValue);
+              void save({ notifications_enabled: nextValue }).then((success) => {
+                if (!success) {
+                  setNotificationsEnabled(profile.notifications_enabled);
+                }
+              });
+            }}
           />
           <span className={styles.slider} />
         </label>

@@ -36,12 +36,15 @@ export function TimePicker({ value, open, onClose, onSave }: TimePickerProps) {
 
   if (!open) return null;
 
-  const snap = (
+  const updateSelection = (
     event: UIEvent<HTMLDivElement>,
     setter: (value: number) => void,
+    valuesCount: number,
   ) => {
-    const next = Math.round(event.currentTarget.scrollTop / ITEM_HEIGHT);
-    event.currentTarget.scrollTo({ top: next * ITEM_HEIGHT, behavior: "smooth" });
+    const next = Math.min(
+      valuesCount - 1,
+      Math.max(0, Math.round(event.currentTarget.scrollTop / ITEM_HEIGHT)),
+    );
     setter(next);
   };
 
@@ -62,9 +65,9 @@ export function TimePicker({ value, open, onClose, onSave }: TimePickerProps) {
         <div className={styles.timePickerTitle}>Время уведомлений</div>
         <div className={styles.timePickerBody}>
           <div className={styles.timePickerSelection} />
-          <Wheel ref={hoursRef} values={Array.from({ length: 24 }, (_, index) => index)} selected={hour} onScroll={(event) => snap(event, setHour)} />
+          <Wheel ref={hoursRef} values={Array.from({ length: 24 }, (_, index) => index)} selected={hour} onScroll={(event) => updateSelection(event, setHour, 24)} />
           <div className={styles.separator}>:</div>
-          <Wheel ref={minutesRef} values={Array.from({ length: 60 }, (_, index) => index)} selected={minute} onScroll={(event) => snap(event, setMinute)} />
+          <Wheel ref={minutesRef} values={Array.from({ length: 60 }, (_, index) => index)} selected={minute} onScroll={(event) => updateSelection(event, setMinute, 60)} />
         </div>
         <div className={styles.timePickerButtons}>
           <button type="button" onClick={onClose}>Отмена</button>

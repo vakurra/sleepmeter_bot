@@ -37,4 +37,7 @@ body {
   transition: background 250ms ease, color 250ms ease;
 }
 
-button { font: inherit; }
+button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}

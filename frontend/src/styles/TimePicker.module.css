@@ -49,8 +49,15 @@
   overflow-y: auto;
   overflow-x: hidden;
   scroll-snap-type: y mandatory;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
   padding: 68px 0;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.wheel::-webkit-scrollbar {
+  display: none;
 }
 
 .wheelItem {

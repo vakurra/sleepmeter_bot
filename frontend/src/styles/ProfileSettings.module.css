@@ -51,6 +51,7 @@
   width: 48px;
   height: 28px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .switch input {
