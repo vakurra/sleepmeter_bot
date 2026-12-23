@@ -9,6 +9,18 @@ from backend.bot.services.text import TextService
 statistics_router = Router()
 
 
+def _format_average_duration(result: StatisticsResult) -> str:
+    """Форматирует среднюю продолжительность сна."""
+
+    average_duration = result.summary.average_duration or 0
+    average_hours, average_minutes = divmod(average_duration, 60)
+    return (
+        f"{average_hours} ч"
+        if average_minutes == 0
+        else f"{average_hours} ч {average_minutes} мин"
+    )
+
+
 def build_statistics_blocks(
     result: StatisticsResult,
     days: int,
@@ -90,6 +102,7 @@ async def send_statistics(message: Message, text: TextService):
         user_id=message.from_user.id,
         days=30,
     )
+    all_time_result = await service.get_all(user_id=message.from_user.id)
 
     rich_message = InputRichMessage(
         blocks=[
@@ -108,6 +121,19 @@ async def send_statistics(message: Message, text: TextService):
                 "statistics-month-title",
                 "statistics-month-table-title",
                 text,
+            ),
+            text.heading("statistics-all-time-title", size=2),
+            text.paragraph(
+                "statistics-total-records",
+                total_records=len(all_time_result.records),
+            ),
+            text.paragraph(
+                "statistics-all-time-average-duration",
+                average_duration=_format_average_duration(all_time_result),
+            ),
+            text.paragraph(
+                "statistics-all-time-average-rating",
+                average_rating=all_time_result.summary.average_rating or 0,
             ),
         ],
     )

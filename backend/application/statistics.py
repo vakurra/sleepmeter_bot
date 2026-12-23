@@ -77,3 +77,30 @@ class StatisticsApplicationService:
             summary=summarize_records(records),
             records=record_data,
         )
+
+    async def get_all(self, *, user_id: int) -> StatisticsResult:
+        """Возвращает статистику пользователя за всё время."""
+
+        async with self._uow_factory() as uow:
+            user = await uow.users.get_by_id(user_id)
+            if user is None:
+                raise UserNotFoundError(user_id)
+
+            records = await uow.sleep_records.get_all(user_id)
+
+        record_data = tuple(
+            SleepRecordData(
+                record_date=record.record_date,
+                sleep_start=record.sleep_start,
+                sleep_end=record.sleep_end,
+                sleep_duration=record.sleep_duration,
+                sleep_rating=record.sleep_rating,
+            )
+            for record in records
+        )
+
+        return StatisticsResult(
+            period_days=0,
+            summary=summarize_records(records),
+            records=record_data,
+        )

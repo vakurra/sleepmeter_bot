@@ -150,6 +150,18 @@ statistics-average-duration =
 statistics-average-rating =
     {"**"}Средняя оценка:{"**"} {"=="}{ $average_rating }{"=="}
 
+statistics-all-time-title =
+    {"**"}За всё время:{"**"}
+
+statistics-total-records =
+    {"**"}Количество записей:{"**"} {"=="}{ $total_records }{"=="}
+
+statistics-all-time-average-duration =
+    {"**"}Средняя продолжительность сна:{"**"} {"=="}{ $average_duration }{"=="}
+
+statistics-all-time-average-rating =
+    {"**"}Средняя оценка сна:{"**"} {"=="}{ $average_rating }{"=="}
+
 statistics-table =
     Дата | Отбой | Подъем | Сон | Качество
     { $rows }

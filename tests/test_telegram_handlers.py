@@ -126,6 +126,7 @@ class TelegramHandlerTests(unittest.IsolatedAsyncioTestCase):
             get=AsyncMock(
                 side_effect=[self.empty_statistics(), self.empty_statistics()],
             ),
+            get_all=AsyncMock(return_value=self.empty_statistics()),
         )
         message = SimpleNamespace(
             from_user=SimpleNamespace(id=42),
@@ -169,6 +170,7 @@ class TelegramHandlerTests(unittest.IsolatedAsyncioTestCase):
         )
         service = SimpleNamespace(
             get=AsyncMock(side_effect=[self.empty_statistics(), month_result]),
+            get_all=AsyncMock(return_value=month_result),
         )
         message = SimpleNamespace(
             from_user=SimpleNamespace(id=42),

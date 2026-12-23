@@ -63,3 +63,13 @@ class SleepRecordRepository:
             .order_by(SleepRecord.record_date),
         )
         return list(result.scalars().all())
+
+    async def get_all(self, user_id: int) -> list[SleepRecord]:
+        """Возвращает все записи пользователя."""
+
+        result = await self.session.execute(
+            select(SleepRecord)
+            .where(SleepRecord.user_id == user_id)
+            .order_by(SleepRecord.record_date),
+        )
+        return list(result.scalars().all())

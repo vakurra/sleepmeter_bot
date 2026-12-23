@@ -18,7 +18,7 @@
   bottom: 4px;
   left: 4px;
   width: calc(50% - 4px);
-  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  background: var(--accent-deep);
   border-radius: 10px;
   box-shadow: 0 0 20px var(--accent-soft);
   transition: transform 350ms cubic-bezier(.22, 1, .36, 1);
