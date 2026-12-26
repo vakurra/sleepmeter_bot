@@ -3,6 +3,10 @@ from backend.shared.constants import emoji
 
 
 admin_reply_kb = get_reply_keyboard(
-    buttons={"Пользователи": (None, emoji.USERS), "Реклама": (None, emoji.PROMO)},
+    buttons={
+        "Пользователи": (None, emoji.USERS),
+        "Реклама": (None, emoji.PROMO),
+        "В главное меню": ("danger", emoji.BACK),
+        },
     sizes=(1,),
 )

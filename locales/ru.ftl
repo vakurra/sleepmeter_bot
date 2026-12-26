@@ -13,7 +13,7 @@ start-welcome =
 start-reminder =
     <b>Когда вам удобно получать напоминания внести запись о сне?</b>
 
-    <i>(Их можно будет отключить в настройках)</i>
+    <i>(Напоминания можно будет отключить в настройках)</i>
 
 start-complete-registration =
     { $success } <b>Регистрация завершена!</b>
@@ -314,8 +314,7 @@ paysupport =
 
 admin-panel-title = Админ-панель
 
-admin-users-title =
-    Пользователи
+admin-users-title = Пользователи Somnus'а
 
 admin-users-all-title =
     Все пользователи ({ $count })

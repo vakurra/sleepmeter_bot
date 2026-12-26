@@ -1,5 +1,5 @@
 from aiogram import F, Router
-from aiogram.types import CallbackQuery, InputRichMessage, Message
+from aiogram.types import CallbackQuery, InputRichMessage, InputRichBlockDivider, Message
 
 from backend.application.admin import AdminApplicationService, UserListSection
 from backend.bot.callbacks import decode_admin_users_page
@@ -67,7 +67,6 @@ def build_users_text(
         blocks=[
             text.heading(
                 title_key,
-                size=3,
                 **kwargs,
             ),
             text.table(
@@ -123,10 +122,8 @@ async def show_users(
     await message.answer_rich(
         InputRichMessage(
             blocks=[
-                text.heading(
-                    "admin-users-title",
-                    size=3,
-                ),
+                text.heading("admin-users-title"),
+                InputRichBlockDivider(),
             ],
         ),
         reply_markup=get_admin_users_kb(),
@@ -254,7 +251,7 @@ async def show_users_page(call: CallbackQuery, text: TextService):
         page_data.users,
         text,
         title_key,
-        count=total,
+        count=page_data.total,
     )
 
     await call.message.edit_text(

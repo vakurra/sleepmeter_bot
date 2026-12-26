@@ -6,11 +6,10 @@ def get_ads_inline_kb(ads):
     """Создает inline-клавиатуру списка рекламных кампаний."""
 
     buttons = {
-        "Назад": ("back_to_admin", "danger", emoji.BACK),
         "Добавить": ("add_ad", "success", emoji.ADD),
     }
     buttons.update({ad.campaign_name: (f"ad_{ad.id}", None, None) for ad in ads})
-    return get_inline_keyboard(buttons=buttons, sizes=(2, 1))
+    return get_inline_keyboard(buttons=buttons, sizes=(1,))
 
 
 def get_ad_inline_kb(ad):
