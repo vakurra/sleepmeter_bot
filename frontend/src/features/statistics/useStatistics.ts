@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStatistics } from "../../shared/api/client";
-import type { Statistics } from "../../types/api";
+import type { Statistics, StatisticsPeriod } from "../../types/api";
 
-export function useStatistics(days: 7 | 30) {
+export function useStatistics(
+  period: StatisticsPeriod,
+  year: number,
+  month: number,
+) {
   const [statistics, setStatistics] = useState<Statistics | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
@@ -16,7 +20,14 @@ export function useStatistics(days: 7 | 30) {
     setLoading(true);
 
     try {
-      setStatistics(await getStatistics(days, controller.signal));
+      setStatistics(
+        await getStatistics(
+          period,
+          period === "month" ? year : undefined,
+          period === "month" ? month : undefined,
+          controller.signal,
+        ),
+      );
     } catch (loadError) {
       if (loadError instanceof DOMException && loadError.name === "AbortError") return;
       setError(loadError);
@@ -26,7 +37,7 @@ export function useStatistics(days: 7 | 30) {
         setLoading(false);
       }
     }
-  }, [days]);
+  }, [month, period, year]);
 
   useEffect(() => {
     void reload();

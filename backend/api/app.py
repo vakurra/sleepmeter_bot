@@ -13,7 +13,7 @@ from backend.application.profile import (
     ProfileApplicationService,
     UpdateProfileCommand,
 )
-from backend.application.statistics import StatisticsApplicationService
+from backend.application.statistics import StatisticsApplicationService, StatisticsPeriod
 from backend.db.session import engine
 from aiogram.types import User as TelegramUser
 from backend.api.schemas import (
@@ -82,28 +82,37 @@ async def get_profile(
 @app.get("/api/statistics", response_model=StatisticsResponse)
 async def get_statistics(
     current_user: Annotated[TelegramUser, Depends(get_current_user)],
-    days: int = 7,
+    period: StatisticsPeriod = "week",
+    year: int | None = None,
+    month: int | None = None,
 ):
-    """Возвращает статистику сна текущего пользователя."""
+    """Возвращает статистику сна за календарный период."""
 
-    if days not in (7, 30):
+    if period not in ("week", "month"):
         raise HTTPException(
             status_code=400,
-            detail="Допустимые периоды: 7 или 30 дней.",
+            detail="Допустимые периоды: week или month.",
         )
 
     try:
         result = await StatisticsApplicationService().get(
             user_id=current_user.id,
-            days=days,
+            period=period,
+            year=year,
+            month=month,
         )
     except UserNotFoundError as error:
         raise HTTPException(
             status_code=404,
             detail="Пользователь не найден.",
         ) from error
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     return {
+        "period": result.period,
+        "period_start": result.period_start.isoformat(),
+        "period_end": result.period_end.isoformat(),
         "period_days": result.period_days,
         "filled_days": result.summary.filled_days,
         "average_duration": result.summary.average_duration,

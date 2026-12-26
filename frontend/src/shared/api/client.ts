@@ -1,6 +1,7 @@
 import type {
   Profile,
   Statistics,
+  StatisticsPeriod,
   UpdateProfileRequest,
 } from "../../types/api";
 
@@ -110,8 +111,18 @@ export function getProfile(): Promise<Profile> {
   return apiRequest<Profile>("/api/profile");
 }
 
-export function getStatistics(days: 7 | 30, signal?: AbortSignal): Promise<Statistics> {
-  return apiRequest<Statistics>(`/api/statistics?days=${days}`, { signal });
+export function getStatistics(
+  period: StatisticsPeriod,
+  year?: number,
+  month?: number,
+  signal?: AbortSignal,
+): Promise<Statistics> {
+  const params = new URLSearchParams({ period });
+  if (period === "month" && year !== undefined && month !== undefined) {
+    params.set("year", String(year));
+    params.set("month", String(month));
+  }
+  return apiRequest<Statistics>(`/api/statistics?${params}`, { signal });
 }
 
 export function updateProfile(

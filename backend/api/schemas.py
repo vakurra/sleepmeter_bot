@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from pydantic import field_validator
+from typing import Literal
 
 from backend.domain.time import validate_reminder_time, validate_utc_offset
 
@@ -37,6 +38,9 @@ class SleepRecordResponse(BaseModel):
 
 
 class StatisticsResponse(BaseModel):
+    period: Literal["week", "month"]
+    period_start: str
+    period_end: str
     period_days: int
     filled_days: int
     average_duration: int | None

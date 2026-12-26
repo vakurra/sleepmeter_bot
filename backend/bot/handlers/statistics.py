@@ -23,7 +23,6 @@ def _format_average_duration(result: StatisticsResult) -> str:
 
 def build_statistics_blocks(
     result: StatisticsResult,
-    days: int,
     period_title_key: str,
     table_title_key: str,
     text: TextService,
@@ -66,7 +65,7 @@ def build_statistics_blocks(
         text.paragraph(
             "statistics-filled-days",
             filled_days=len(result.records),
-            days=days,
+            days=result.period_days,
         ),
         text.paragraph(
             "statistics-average-duration",
@@ -96,11 +95,11 @@ async def send_statistics(message: Message, text: TextService):
     service = StatisticsApplicationService()
     week_result = await service.get(
         user_id=message.from_user.id,
-        days=7,
+        period="week",
     )
     month_result = await service.get(
         user_id=message.from_user.id,
-        days=30,
+        period="month",
     )
     all_time_result = await service.get_all(user_id=message.from_user.id)
 
@@ -110,14 +109,12 @@ async def send_statistics(message: Message, text: TextService):
             InputRichBlockDivider(),
             *build_statistics_blocks(
                 week_result,
-                7,
                 "statistics-week-title",
                 "statistics-week-table-title",
                 text,
             ),
             *build_statistics_blocks(
                 month_result,
-                30,
                 "statistics-month-title",
                 "statistics-month-table-title",
                 text,

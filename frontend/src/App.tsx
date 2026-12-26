@@ -8,12 +8,18 @@ import { StatusMessage } from "./components/StatusMessage";
 import { useProfile } from "./features/profile";
 import { useStatistics } from "./features/statistics";
 import { getTelegramWebApp } from "./shared/lib/telegram";
+import type { StatisticsPeriod } from "./types/api";
 import styles from "./styles/App.module.css";
 import "./styles/tokens.css";
 
 export function App() {
   const telegram = getTelegramWebApp();
-  const [days, setDays] = useState<7 | 30>(7);
+  const now = new Date();
+  const [period, setPeriod] = useState<StatisticsPeriod>("week");
+  const [month, setMonth] = useState({
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+  });
   const [dark, setDark] = useState(telegram.colorScheme === "dark");
   const {
     profile,
@@ -26,7 +32,7 @@ export function App() {
     error: statisticsError,
     loading: statisticsLoading,
     reload: reloadStatistics,
-  } = useStatistics(days);
+  } = useStatistics(period, month.year, month.month);
 
   useEffect(() => {
     telegram.ready();
@@ -49,7 +55,12 @@ export function App() {
         {profile && <ProfileSettings profile={profile} onReload={reloadProfile} />}
       </header>
 
-      <PeriodSelector days={days} onChange={setDays} />
+      <PeriodSelector
+        period={period}
+        monthValue={month}
+        onPeriodChange={setPeriod}
+        onMonthChange={setMonth}
+      />
 
       {Boolean(profileError) && (
         <StatusMessage
@@ -77,7 +88,7 @@ export function App() {
             averageDuration={statistics.average_duration}
             averageRating={statistics.average_rating}
             filledDays={statistics.filled_days}
-            periodDays={days}
+            periodDays={statistics.period_days}
           />
           <SleepCharts records={statistics.records} dark={dark} />
         </>

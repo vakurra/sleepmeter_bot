@@ -1,4 +1,5 @@
 import re
+from calendar import monthrange
 from datetime import date, datetime, time as clock_time, timedelta, timezone
 
 
@@ -62,3 +63,45 @@ def get_period_dates(
 
     local_date = get_local_date(utc_offset, now=now)
     return local_date - timedelta(days=days - 1), local_date
+
+
+def get_calendar_week_dates(
+    utc_offset: int,
+    *,
+    now: datetime | None = None,
+) -> tuple[date, date]:
+    """Возвращает границы текущей локальной календарной недели."""
+
+    local_date = get_local_date(utc_offset, now=now)
+    week_start = local_date - timedelta(days=local_date.weekday())
+    return week_start, week_start + timedelta(days=6)
+
+
+def get_calendar_month_dates(
+    utc_offset: int,
+    *,
+    year: int | None = None,
+    month: int | None = None,
+    now: datetime | None = None,
+) -> tuple[date, date]:
+    """Возвращает границы выбранного локального календарного месяца."""
+
+    local_date = get_local_date(utc_offset, now=now)
+    target_year = local_date.year if year is None else year
+    target_month = local_date.month if month is None else month
+
+    try:
+        month_start = date(target_year, target_month, 1)
+    except ValueError as error:
+        raise ValueError("Некорректный год или месяц статистики") from error
+
+    current_month = date(local_date.year, local_date.month, 1)
+    if month_start > current_month:
+        raise ValueError("Статистика за будущий месяц недоступна")
+
+    month_end = date(
+        target_year,
+        target_month,
+        monthrange(target_year, target_month)[1],
+    )
+    return month_start, month_end

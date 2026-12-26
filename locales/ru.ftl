@@ -83,7 +83,7 @@ sleep-record-edit-table =
 sleep-record-date-invalid =
     { $error } Некорректная дата.
 
-    Введите дату в формате ДД.ММ.ГГ"
+    Введите дату в формате ДД.ММ.ГГ
 
 sleep-record-time-invalid =
     { $error } Некорректный формат.
@@ -130,16 +130,16 @@ statistics-title =
     Статистика
 
 statistics-week-title =
-    {"**"}За последнюю неделю:{"**"}
+    {"**"}За текущую неделю:{"**"}
 
 statistics-month-title =
-    {"**"}За последний месяц:{"**"}
+    {"**"}За текущий месяц:{"**"}
 
 statistics-week-table-title =
-    Записи за последнюю неделю
+    Записи за текущую неделю
 
 statistics-month-table-title =
-    Записи за последний месяц
+    Записи за текущий месяц
 
 statistics-filled-days =
     {"**"}Заполнено дней:{"**"} {"=="}{ $filled_days } из { $days }{"=="}

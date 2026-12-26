@@ -6,7 +6,7 @@ interface SummaryProps {
   averageDuration: number | null;
   averageRating: number | null;
   filledDays: number;
-  periodDays: 7 | 30;
+  periodDays: number;
 }
 
 export function Summary({

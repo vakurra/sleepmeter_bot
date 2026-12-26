@@ -1,14 +1,15 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, time
+from typing import Literal
 
 from backend.application.errors import UserNotFoundError
 from backend.db.uow import UnitOfWork
-from backend.domain.statistics import (
-    SleepStatisticsSummary,
-    get_period_dates,
-    summarize_records,
-)
+from backend.domain.statistics import SleepStatisticsSummary, summarize_records
+from backend.domain.time import get_calendar_month_dates, get_calendar_week_dates
+
+
+StatisticsPeriod = Literal["week", "month"]
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,9 @@ class StatisticsResult:
     period_days: int
     summary: SleepStatisticsSummary
     records: tuple[SleepRecordData, ...]
+    period: StatisticsPeriod = "week"
+    period_start: date | None = None
+    period_end: date | None = None
 
 
 class StatisticsApplicationService:
@@ -44,16 +48,31 @@ class StatisticsApplicationService:
         self,
         *,
         user_id: int,
-        days: int,
+        period: StatisticsPeriod,
+        year: int | None = None,
+        month: int | None = None,
     ) -> StatisticsResult:
-        """Возвращает записи и summary за локальный период пользователя."""
+        """Возвращает записи и summary за календарный период пользователя."""
 
         async with self._uow_factory() as uow:
             user = await uow.users.get_by_id(user_id)
             if user is None:
                 raise UserNotFoundError(user_id)
 
-            date_from, date_to = get_period_dates(user.utc_offset, days)
+            if period == "week":
+                if year is not None or month is not None:
+                    raise ValueError("Для недели нельзя передавать год или месяц")
+                date_from, date_to = get_calendar_week_dates(user.utc_offset)
+            elif period == "month":
+                if (year is None) != (month is None):
+                    raise ValueError("Год и месяц должны передаваться вместе")
+                date_from, date_to = get_calendar_month_dates(
+                    user.utc_offset,
+                    year=year,
+                    month=month,
+                )
+            else:
+                raise ValueError("Неизвестный период статистики")
 
             records = await uow.sleep_records.get_by_period(
                 user_id=user_id,
@@ -73,9 +92,12 @@ class StatisticsApplicationService:
         )
 
         return StatisticsResult(
-            period_days=days,
+            period_days=(date_to - date_from).days + 1,
             summary=summarize_records(records),
             records=record_data,
+            period=period,
+            period_start=date_from,
+            period_end=date_to,
         )
 
     async def get_all(self, *, user_id: int) -> StatisticsResult:
