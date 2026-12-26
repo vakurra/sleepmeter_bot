@@ -3,19 +3,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 16px 0;
-  padding: 14px 16px;
+  margin: 14px 0 18px;
+  padding: 13px 15px;
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: var(--surface-shadow);
   color: var(--muted);
 }
 
 .statusMessage button {
   padding: 7px 12px;
   border: 1px solid var(--surface-border);
-  border-radius: 9px;
+  border-radius: 11px;
   background: var(--accent);
-  color: white;
+  color: var(--accent-contrast);
   cursor: pointer;
+  transition: transform .15s ease, box-shadow .2s ease;
+}
+
+.statusMessage button:hover {
+  box-shadow: 0 0 12px var(--accent-soft);
+}
+
+.statusMessage button:active {
+  transform: scale(.97);
 }

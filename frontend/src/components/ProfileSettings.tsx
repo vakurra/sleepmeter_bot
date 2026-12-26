@@ -96,14 +96,14 @@ export function ProfileSettings({ profile, onReload }: ProfileSettingsProps) {
       </div>
 
       <div className={styles.settingRow}>
-        <span className={styles.settingName}>Время уведомлений</span>
+        <span className={styles.settingName}>Время напоминаний</span>
         <button className={styles.settingDropdown} type="button" onClick={() => setTimePickerOpen(true)}>
           {profile.reminder_time}
         </button>
       </div>
 
       <div className={styles.settingRow}>
-        <span className={styles.settingName}>Уведомления</span>
+        <span className={styles.settingName}>Напоминания</span>
         <label className={styles.switch}>
           <input
             checked={notificationsEnabled}

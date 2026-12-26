@@ -1,7 +1,7 @@
 .app {
   max-width: 720px;
   margin: 0 auto;
-  padding: 12px 16px 40px;
+  padding: 20px 16px 48px;
 }
 
 .glass {
@@ -14,13 +14,15 @@
 .surfaceCard {
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 18px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .1);
+  border-radius: 20px;
+  box-shadow: var(--surface-shadow);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .profile {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .brand {
@@ -28,11 +30,11 @@
   width: fit-content;
   justify-content: center;
   gap: 1.5em;
-  padding: 6px 18px;
-  margin: 0 auto 30px;
+  padding: 7px 16px;
+  margin: 0 auto 22px;
   border-radius: 999px;
   color: var(--accent);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   text-shadow: 0 0 12px var(--accent-soft);
   user-select: none;
@@ -41,8 +43,9 @@
 .profile h1 {
   margin: 0;
   color: var(--warm);
-  font-size: 35px;
-  font-weight: 500;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -.025em;
 }
 
 @media (max-width: 380px) {

@@ -8,8 +8,8 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--grid);
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--grid) 72%, transparent);
   user-select: none;
 }
 
@@ -19,16 +19,18 @@
 
 .settingName {
   color: var(--muted);
+  font-size: 16px;
 }
 
 .settingDropdown {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 14px;
+  min-height: 34px;
+  padding: 5px 13px;
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--text);
   cursor: pointer;
   transition: background .2s, border-color .2s, box-shadow .2s;
@@ -96,7 +98,8 @@
   right: 0;
   min-width: 110px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: var(--surface-shadow);
   z-index: 100;
 }
 

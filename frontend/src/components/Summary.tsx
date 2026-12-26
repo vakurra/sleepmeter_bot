@@ -27,7 +27,7 @@ export function Summary({
           <strong>{averageRating ?? "—"}</strong>
         </div>
       </section>
-      <p className={styles.filledDays}>
+      <p className={`${styles.filledDays} ${appStyles.surfaceCard}`}>
         Заполнено дней: <strong>{`${filledDays}/${periodDays}`}</strong>
       </p>
     </>
