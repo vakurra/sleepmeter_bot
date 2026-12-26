@@ -378,6 +378,14 @@ ad-info =
     Кампания: { $campaign_name }
     Описание: { $description }
 
+ad-info-title = { $campaign_name }
+
+ad-info-description =
+    Описание: { $description }
+
+ad-info-referred-users =
+    Пользователей пришло: {"=="}{ $count }{"=="}
+
 ad-not-found = Кампания не найдена.
 
 ad-delete-confirm =

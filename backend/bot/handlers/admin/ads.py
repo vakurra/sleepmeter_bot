@@ -1,7 +1,7 @@
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State
-from aiogram.types import CallbackQuery, InputRichMessage, Message
+from aiogram.types import CallbackQuery, InputRichMessage, InputRichBlockDivider, Message
 
 from backend.application.admin import AdminApplicationService, AdData
 from backend.bot.callbacks import decode_numeric_callback
@@ -49,6 +49,32 @@ def build_ads(
                 "ads-table",
                 header=True,
                 rows="\n".join(rows),
+            ),
+        ],
+    )
+
+
+def build_ad_info(
+    ad: AdData,
+    referred_users_count: int,
+    text: TextService,
+) -> InputRichMessage:
+    """Формирует Rich Message с деталями рекламной кампании."""
+
+    return InputRichMessage(
+        blocks=[
+            text.heading(
+                "ad-info-title",
+                campaign_name=ad.campaign_name,
+            ),
+            InputRichBlockDivider(),
+            text.paragraph(
+                "ad-info-description",
+                description=ad.description or "—",
+            ),
+            text.paragraph(
+                "ad-info-referred-users",
+                count=referred_users_count,
             ),
         ],
     )
@@ -297,12 +323,13 @@ async def ad_callback(
         )
         return
 
+    admin_service = AdminApplicationService()
+    referred_users_count = await admin_service.get_ad_referred_users_count(
+        ad.campaign_name,
+    )
+
     await callback.message.edit_text(
-        text(
-            "ad-info",
-            campaign_name=ad.campaign_name,
-            description=ad.description or "—",
-        ),
+        rich_message=build_ad_info(ad, referred_users_count, text),
         reply_markup=get_ad_inline_kb(ad),
     )
 
@@ -386,12 +413,13 @@ async def back_to_ad_callback(
         )
         return
 
+    admin_service = AdminApplicationService()
+    referred_users_count = await admin_service.get_ad_referred_users_count(
+        ad.campaign_name,
+    )
+
     await callback.message.edit_text(
-        text(
-            "ad-info",
-            campaign_name=ad.campaign_name,
-            description=ad.description or "—",
-        ),
+        rich_message=build_ad_info(ad, referred_users_count, text),
         reply_markup=get_ad_inline_kb(ad),
     )
 

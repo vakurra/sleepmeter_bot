@@ -129,6 +129,12 @@ class AdminApplicationService:
             ad = await uow.ads.get_by_id(ad_id)
             return self._ad_data(ad) if ad is not None else None
 
+    async def get_ad_referred_users_count(self, campaign_name: str) -> int:
+        """Возвращает число пользователей, пришедших по кампании."""
+
+        async with self._uow_factory() as uow:
+            return await uow.users.count_referred_by(campaign_name)
+
     async def has_ad(self, campaign_name: str) -> bool:
         """Проверяет занятость названия рекламной кампании."""
 

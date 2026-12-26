@@ -107,6 +107,16 @@ class UserRepository:
         )
         return list(result.all())
 
+    async def count_referred_by(self, campaign_name: str) -> int:
+        """Возвращает количество пользователей рекламной кампании."""
+
+        result = await self.session.scalar(
+            select(func.count(User.id)).where(
+                User.referred_by == campaign_name,
+            ),
+        )
+        return int(result or 0)
+
     async def create(self, tg_user: TgUser, utc_offset: int, reminder_time: time, referred_by: str | None = None) -> User:
         """Создает пользователя из Telegram user."""
 
