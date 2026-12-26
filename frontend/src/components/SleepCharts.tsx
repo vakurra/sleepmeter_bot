@@ -100,7 +100,22 @@ function valuesByCalendarDate<T>(
   });
 }
 
-function baseOptions(text: string, grid: string, labels: string[], period: StatisticsPeriod) {
+function baseOptions(
+  text: string,
+  grid: string,
+  labels: string[],
+  period: StatisticsPeriod,
+  sparseXGrid = false,
+) {
+  const xGridColor = sparseXGrid
+    ? (context: { index: number }) => {
+        if (period !== "month") return grid;
+        const isEveryThirdDay = context.index % 3 === 0;
+        const isLastDay = context.index === labels.length - 1;
+        return isEveryThirdDay || isLastDay ? grid : "transparent";
+      }
+    : grid;
+
   return {
     responsive: true,
     animation: { duration: 450, easing: "easeOutQuart" as const },
@@ -121,7 +136,7 @@ function baseOptions(text: string, grid: string, labels: string[], period: Stati
             return labels[index];
           },
         },
-        grid: { color: grid },
+        grid: { color: xGridColor },
       },
       y: { afterFit: (scale: { width: number }) => { scale.width = Y_AXIS_WIDTH; }, ticks: { color: text }, grid: { color: grid } },
     },
@@ -173,16 +188,16 @@ export function SleepCharts({ records, dark, period, periodStart, periodEnd }: S
           }],
         },
         options: {
-          ...baseOptions(chartColors.text, chartColors.grid, labels, period),
+          ...baseOptions(chartColors.text, chartColors.grid, labels, period, true),
           interaction: { mode: "nearest", intersect: false },
           plugins: {
             legend: { display: false },
             tooltip: { callbacks: { label: (context) => chartValueToTime(Number(context.raw)) } },
           },
           scales: {
-            ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales,
+            ...baseOptions(chartColors.text, chartColors.grid, labels, period, true).scales,
             y: {
-              ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales.y,
+              ...baseOptions(chartColors.text, chartColors.grid, labels, period, true).scales.y,
               ticks: { color: chartColors.text, callback: (value) => chartValueToTime(Number(value)) },
             },
           },
@@ -204,15 +219,15 @@ export function SleepCharts({ records, dark, period, periodStart, periodEnd }: S
           }],
         },
         options: {
-          ...baseOptions(chartColors.text, chartColors.grid, labels, period),
+          ...baseOptions(chartColors.text, chartColors.grid, labels, period, true),
           interaction: { mode: "nearest", intersect: false },
           plugins: {
             legend: { display: false },
             tooltip: { callbacks: { label: (context) => formatDuration(Number(context.raw)) } },
           },
           scales: {
-            ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales,
-            y: { ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales.y, min: 120, ticks: { color: chartColors.text, callback: (value) => `${Math.floor(Number(value) / 60)}ч` } },
+            ...baseOptions(chartColors.text, chartColors.grid, labels, period, true).scales,
+            y: { ...baseOptions(chartColors.text, chartColors.grid, labels, period, true).scales.y, min: 120, ticks: { color: chartColors.text, callback: (value) => `${Math.floor(Number(value) / 60)}ч` } },
           },
         },
       };
