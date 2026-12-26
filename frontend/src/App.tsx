@@ -90,7 +90,13 @@ export function App() {
             filledDays={statistics.filled_days}
             periodDays={statistics.period_days}
           />
-          <SleepCharts records={statistics.records} dark={dark} />
+          <SleepCharts
+            records={statistics.records}
+            dark={dark}
+            period={statistics.period}
+            periodStart={statistics.period_start}
+            periodEnd={statistics.period_end}
+          />
         </>
       )}
     </main>

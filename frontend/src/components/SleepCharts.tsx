@@ -14,8 +14,8 @@ import {
   type ChartConfiguration,
   type ScriptableContext,
 } from "chart.js";
-import { chartValueToTime, formatDate, formatDuration, timeToChartValue } from "../shared/lib/format";
-import type { SleepRecord } from "../types/api";
+import { chartValueToTime, formatDuration, timeToChartValue } from "../shared/lib/format";
+import type { SleepRecord, StatisticsPeriod } from "../types/api";
 import styles from "../styles/SleepCharts.module.css";
 import appStyles from "../styles/App.module.css";
 
@@ -35,6 +35,9 @@ Chart.register(
 interface SleepChartsProps {
   records: SleepRecord[];
   dark: boolean;
+  period: StatisticsPeriod;
+  periodStart: string;
+  periodEnd: string;
 }
 
 const Y_AXIS_WIDTH = 42;
@@ -57,26 +60,98 @@ function gradient(context: ScriptableContext<"bar">, accent: string, accentDeep:
   return value;
 }
 
-function baseOptions(text: string, grid: string) {
+function calendarDates(start: string, end: string): string[] {
+  const startDate = new Date(`${start}T00:00:00Z`);
+  const endDate = new Date(`${end}T00:00:00Z`);
+  const dates: string[] = [];
+
+  for (
+    const date = new Date(startDate);
+    date <= endDate;
+    date.setUTCDate(date.getUTCDate() + 1)
+  ) {
+    dates.push(date.toISOString().slice(0, 10));
+  }
+
+  return dates;
+}
+
+function calendarLabels(dates: string[], period: StatisticsPeriod): string[] {
+  if (period === "month") {
+    return dates.map((date) => {
+      const [, month, day] = date.split("-");
+      return `${day}.${month}`;
+    });
+  }
+
+  const weekdayLabels = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+  return dates.map((date) => weekdayLabels[new Date(`${date}T00:00:00Z`).getUTCDay()]);
+}
+
+function valuesByCalendarDate<T>(
+  dates: string[],
+  records: SleepRecord[],
+  getValue: (record: SleepRecord) => T,
+): (T | null)[] {
+  const recordsByDate = new Map(records.map((record) => [record.date, record]));
+  return dates.map((date) => {
+    const record = recordsByDate.get(date);
+    return record ? getValue(record) : null;
+  });
+}
+
+function baseOptions(text: string, grid: string, labels: string[], period: StatisticsPeriod) {
   return {
     responsive: true,
     animation: { duration: 450, easing: "easeOutQuart" as const },
     plugins: { legend: { display: false } },
     scales: {
-      x: { ticks: { color: text, autoSkip: true, maxTicksLimit: 7 }, grid: { color: grid } },
+      x: {
+        ticks: {
+          color: text,
+          autoSkip: false,
+          callback: (_value: string | number, index: number) => {
+            if (period === "month") {
+              const isEveryThirdDay = index % 3 === 0;
+              const isLastDay = index === labels.length - 1;
+
+              return isEveryThirdDay || isLastDay ? labels[index] : "";
+            }
+
+            return labels[index];
+          },
+        },
+        grid: { color: grid },
+      },
       y: { afterFit: (scale: { width: number }) => { scale.width = Y_AXIS_WIDTH; }, ticks: { color: text }, grid: { color: grid } },
     },
   };
 }
 
-export function SleepCharts({ records, dark }: SleepChartsProps) {
+export function SleepCharts({ records, dark, period, periodStart, periodEnd }: SleepChartsProps) {
   const startRef = useRef<HTMLCanvasElement>(null);
   const durationRef = useRef<HTMLCanvasElement>(null);
   const ratingRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const chartColors = colors(dark);
-    const labels = records.map((record) => formatDate(record.date));
+    const dates = calendarDates(periodStart, periodEnd);
+    const labels = calendarLabels(dates, period);
+    const startValues = valuesByCalendarDate(
+      dates,
+      records,
+      (record) => timeToChartValue(record.sleep_start),
+    );
+    const durationValues = valuesByCalendarDate(
+      dates,
+      records,
+      (record) => record.sleep_duration,
+    );
+    const ratingValues = valuesByCalendarDate(
+      dates,
+      records,
+      (record) => record.sleep_rating,
+    );
     const charts: Chart[] = [];
 
     if (startRef.current) {
@@ -85,7 +160,7 @@ export function SleepCharts({ records, dark }: SleepChartsProps) {
         data: {
           labels,
           datasets: [{
-            data: records.map((record) => timeToChartValue(record.sleep_start)),
+            data: startValues,
             borderColor: chartColors.accent,
             backgroundColor: chartColors.accent,
             pointBackgroundColor: chartColors.accent,
@@ -94,19 +169,20 @@ export function SleepCharts({ records, dark }: SleepChartsProps) {
             pointRadius: 4,
             pointHoverRadius: 7,
             pointHitRadius: 16,
+            spanGaps: false,
           }],
         },
         options: {
-          ...baseOptions(chartColors.text, chartColors.grid),
+          ...baseOptions(chartColors.text, chartColors.grid, labels, period),
           interaction: { mode: "nearest", intersect: false },
           plugins: {
             legend: { display: false },
             tooltip: { callbacks: { label: (context) => chartValueToTime(Number(context.raw)) } },
           },
           scales: {
-            ...baseOptions(chartColors.text, chartColors.grid).scales,
+            ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales,
             y: {
-              ...baseOptions(chartColors.text, chartColors.grid).scales.y,
+              ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales.y,
               ticks: { color: chartColors.text, callback: (value) => chartValueToTime(Number(value)) },
             },
           },
@@ -121,22 +197,22 @@ export function SleepCharts({ records, dark }: SleepChartsProps) {
         data: {
           labels,
           datasets: [{
-            data: records.map((record) => record.sleep_duration),
+            data: durationValues,
             backgroundColor: (context) => gradient(context, chartColors.accent, chartColors.accentDeep),
             borderRadius: 6,
             borderSkipped: false,
           }],
         },
         options: {
-          ...baseOptions(chartColors.text, chartColors.grid),
+          ...baseOptions(chartColors.text, chartColors.grid, labels, period),
           interaction: { mode: "nearest", intersect: false },
           plugins: {
             legend: { display: false },
             tooltip: { callbacks: { label: (context) => formatDuration(Number(context.raw)) } },
           },
           scales: {
-            ...baseOptions(chartColors.text, chartColors.grid).scales,
-            y: { ...baseOptions(chartColors.text, chartColors.grid).scales.y, min: 120, ticks: { color: chartColors.text, callback: (value) => `${Math.floor(Number(value) / 60)}ч` } },
+            ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales,
+            y: { ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales.y, min: 120, ticks: { color: chartColors.text, callback: (value) => `${Math.floor(Number(value) / 60)}ч` } },
           },
         },
       };
@@ -149,17 +225,17 @@ export function SleepCharts({ records, dark }: SleepChartsProps) {
         data: {
           labels,
           datasets: [{
-            data: records.map((record) => record.sleep_rating),
+            data: ratingValues,
             backgroundColor: (context) => gradient(context, chartColors.accent, chartColors.accentDeep),
             borderRadius: 6,
           }],
         },
         options: {
-          ...baseOptions(chartColors.text, chartColors.grid),
+          ...baseOptions(chartColors.text, chartColors.grid, labels, period),
           scales: {
-            ...baseOptions(chartColors.text, chartColors.grid).scales,
-            y: { ...baseOptions(chartColors.text, chartColors.grid).scales.y, min: 0, max: 5, ticks: { stepSize: 1, color: chartColors.text } },
-            x: { ...baseOptions(chartColors.text, chartColors.grid).scales.x, grid: { display: false } },
+            ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales,
+            y: { ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales.y, min: 0, max: 5, ticks: { stepSize: 1, color: chartColors.text } },
+            x: { ...baseOptions(chartColors.text, chartColors.grid, labels, period).scales.x, grid: { display: false } },
           },
         },
       };
@@ -167,7 +243,7 @@ export function SleepCharts({ records, dark }: SleepChartsProps) {
     }
 
     return () => charts.forEach((chart) => chart.destroy());
-  }, [dark, records]);
+  }, [dark, period, periodEnd, periodStart, records]);
 
   return (
     <>
