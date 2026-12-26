@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from backend.db.uow import UnitOfWork
@@ -109,6 +109,12 @@ class AdminApplicationService:
 
         async with self._uow_factory() as uow:
             return [user.id for user in await uow.users.get_admins()]
+
+    async def get_today_new_records_count(self) -> int:
+        """Возвращает количество новых записей за текущий день."""
+
+        async with self._uow_factory() as uow:
+            return await uow.sleep_records.count_created_on(date.today())
 
     async def get_ads(self) -> list[AdData]:
         """Возвращает все рекламные кампании."""

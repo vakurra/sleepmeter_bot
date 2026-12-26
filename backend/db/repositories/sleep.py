@@ -1,6 +1,6 @@
 from datetime import date, time
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.models import SleepRecord
@@ -73,3 +73,13 @@ class SleepRecordRepository:
             .order_by(SleepRecord.record_date),
         )
         return list(result.scalars().all())
+
+    async def count_created_on(self, record_date: date) -> int:
+        """Возвращает количество записей, созданных в указанную дату."""
+
+        result = await self.session.scalar(
+            select(func.count(SleepRecord.id)).where(
+                func.date(SleepRecord.created_at) == record_date,
+            ),
+        )
+        return int(result or 0)

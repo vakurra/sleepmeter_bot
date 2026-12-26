@@ -314,6 +314,11 @@ paysupport =
 
 admin-panel-title = Админ-панель
 
+admin-analytics-title = Аналитика
+
+admin-analytics-today-records =
+    Новых записей за сегодня: {"=="}{ $count }{"=="}
+
 admin-users-title = Пользователи Somnus'а
 
 admin-users-all-title =
