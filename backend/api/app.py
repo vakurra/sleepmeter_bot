@@ -164,6 +164,7 @@ def _profile_response(profile) -> ProfileResponse:
         utc_offset=profile.utc_offset,
         reminder_time=profile.reminder_time.strftime("%H:%M"),
         notifications_enabled=profile.notifications_enabled,
+        streak_days=profile.streak_days,
     )
 
 

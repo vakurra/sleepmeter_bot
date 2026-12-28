@@ -27,6 +27,7 @@ class ProfileResponse(BaseModel):
     utc_offset: int
     reminder_time: str
     notifications_enabled: bool
+    streak_days: int
 
 
 class SleepRecordResponse(BaseModel):

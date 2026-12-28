@@ -25,4 +25,9 @@ COPY . .
 
 COPY --from=frontend-build /app/web/static ./web/static
 
+RUN useradd --system --create-home app 
+    && chown -R app:app /app
+
+USER app
+
 CMD ["python", "-m", "backend.bootstrap.main"]

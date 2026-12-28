@@ -5,6 +5,7 @@ import { ProfileSettings } from "./components/ProfileSettings";
 import { SleepCharts } from "./components/SleepCharts";
 import { Summary } from "./components/Summary";
 import { StatusMessage } from "./components/StatusMessage";
+import { StreakIndicator } from "./components/StreakIndicator";
 import { useProfile } from "./features/profile";
 import { useStatistics } from "./features/statistics";
 import { getTelegramWebApp } from "./shared/lib/telegram";
@@ -51,7 +52,10 @@ export function App() {
     <main className={styles.app}>
       <header className={styles.profile}>
         <Brand />
-        <h1>{profile?.first_name ?? (profileLoading ? "…" : "Somnus")}</h1>
+        <div className={styles.profileHeading}>
+          <h1>{profile?.first_name ?? (profileLoading ? "…" : "Somnus")}</h1>
+          {profile && <StreakIndicator days={profile.streak_days} />}
+        </div>
         {profile && <ProfileSettings profile={profile} onReload={reloadProfile} />}
       </header>
 

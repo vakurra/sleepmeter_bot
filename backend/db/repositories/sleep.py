@@ -74,6 +74,16 @@ class SleepRecordRepository:
         )
         return list(result.scalars().all())
 
+    async def get_record_dates(self, user_id: int) -> list[date]:
+        """Возвращает даты записей пользователя в обратном порядке."""
+
+        result = await self.session.scalars(
+            select(SleepRecord.record_date)
+            .where(SleepRecord.user_id == user_id)
+            .order_by(SleepRecord.record_date.desc()),
+        )
+        return list(result.all())
+
     async def count_created_on(self, record_date: date) -> int:
         """Возвращает количество записей, созданных в указанную дату."""
 

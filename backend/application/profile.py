@@ -4,6 +4,8 @@ from datetime import time
 
 from backend.application.errors import UserNotFoundError
 from backend.db.uow import UnitOfWork
+from backend.domain.streak import calculate_current_streak
+from backend.domain.time import get_local_date
 
 
 @dataclass(frozen=True)
@@ -37,6 +39,7 @@ class ProfileData:
     utc_offset: int
     reminder_time: time
     notifications_enabled: bool
+    streak_days: int
 
 
 class ProfileApplicationService:
@@ -56,12 +59,18 @@ class ProfileApplicationService:
             if user is None:
                 return None
 
+            record_dates = await uow.sleep_records.get_record_dates(user_id)
+
             return ProfileData(
                 first_name=user.first_name,
                 username=user.username,
                 utc_offset=user.utc_offset,
                 reminder_time=user.reminder_time,
                 notifications_enabled=user.notifications_enabled,
+                streak_days=calculate_current_streak(
+                    record_dates,
+                    get_local_date(user.utc_offset),
+                ),
             )
 
     async def update(self, command: UpdateProfileCommand) -> None:

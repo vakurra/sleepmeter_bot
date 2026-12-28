@@ -4,6 +4,7 @@ export interface Profile {
   utc_offset: number;
   reminder_time: string;
   notifications_enabled: boolean;
+  streak_days: number;
 }
 
 export interface SleepRecord {
