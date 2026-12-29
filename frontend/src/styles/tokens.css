@@ -4,6 +4,9 @@
   --surface: rgba(255, 255, 255, 0.7);
   --surface-border: rgba(73, 126, 190, 0.16);
   --text: #17253a;
+  --text-shadow:
+    2px 4px 4px rgba(23, 37, 58, 0.22),
+    0 0 5px rgba(79, 145, 223, 0.18);
   --muted: #718096;
   --accent: #4f91df;
   --accent-deep: #356fb6;
@@ -21,6 +24,9 @@ body.dark {
   --surface: rgba(15, 31, 52, 0.76);
   --surface-border: rgba(110, 170, 235, 0.12);
   --text: #f3ede4;
+  --text-shadow:
+    2px 4px 4px rgba(0, 0, 0, 1),
+    0 0 5px rgba(13, 29, 49, 1);
   --muted: #8291a9;
   --accent: #70b7ff;
   --accent-deep: #376fae;

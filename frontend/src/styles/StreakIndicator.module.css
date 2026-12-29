@@ -60,6 +60,8 @@
 .streakLabel {
   top: 48px;
   color: var(--muted);
+  -webkit-text-stroke: .1px var(--accent);
+  text-shadow: var(--text-shadow);
   font-size: 11px;
   line-height: 1;
   text-align: center;

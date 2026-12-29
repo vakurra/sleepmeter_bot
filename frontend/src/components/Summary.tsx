@@ -19,15 +19,18 @@ export function Summary({
     <>
       <section className={styles.summary}>
         <div className={`${styles.summaryCard} ${appStyles.surfaceCard}`}>
+          <span className={`${styles.cardIcon} ${styles.moonIcon}`} aria-hidden="true" />
           <span className={styles.summaryLabel}>Средний сон</span>
           <strong>{formatDuration(averageDuration)}</strong>
         </div>
         <div className={`${styles.summaryCard} ${appStyles.surfaceCard}`}>
+          <span className={`${styles.cardIcon} ${styles.starsIcon}`} aria-hidden="true" />
           <span className={styles.summaryLabel}>Средняя оценка</span>
           <strong>{averageRating ?? "—"}</strong>
         </div>
       </section>
       <p className={`${styles.filledDays} ${appStyles.surfaceCard}`}>
+        <span className={`${styles.cardIcon} ${styles.checklistIcon}`} aria-hidden="true" />
         Заполнено дней: <strong>{`${filledDays}/${periodDays}`}</strong>
       </p>
     </>
