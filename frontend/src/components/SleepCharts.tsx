@@ -138,7 +138,7 @@ function baseOptions(
         },
         grid: { color: xGridColor },
       },
-      y: { afterFit: (scale: { width: number }) => { scale.width = Y_AXIS_WIDTH; }, ticks: { color: text }, grid: { color: grid } },
+      y: { type: "linear" as const, afterFit: (scale: { width: number }) => { scale.width = Y_AXIS_WIDTH; }, ticks: { color: text }, grid: { color: grid } },
     },
   };
 }
@@ -215,7 +215,7 @@ export function SleepCharts({ records, dark, period, periodStart, periodEnd }: S
             data: durationValues,
             backgroundColor: (context) => gradient(context, chartColors.accent, chartColors.accentDeep),
             borderRadius: 6,
-            borderSkipped: false,
+            borderSkipped: "bottom",
           }],
         },
         options: {
@@ -227,7 +227,7 @@ export function SleepCharts({ records, dark, period, periodStart, periodEnd }: S
           },
           scales: {
             ...baseOptions(chartColors.text, chartColors.grid, labels, period, true).scales,
-            y: { ...baseOptions(chartColors.text, chartColors.grid, labels, period, true).scales.y, min: 120, ticks: { color: chartColors.text, callback: (value) => `${Math.floor(Number(value) / 60)}ч` } },
+            y: { ...baseOptions(chartColors.text, chartColors.grid, labels, period, true).scales.y, min: 0, ticks: { color: chartColors.text, stepSize: 60, callback: (value) => `${Math.floor(Number(value) / 60)}ч` } },
           },
         },
       };
@@ -243,6 +243,7 @@ export function SleepCharts({ records, dark, period, periodStart, periodEnd }: S
             data: ratingValues,
             backgroundColor: (context) => gradient(context, chartColors.accent, chartColors.accentDeep),
             borderRadius: 6,
+            borderSkipped: "bottom",
           }],
         },
         options: {
