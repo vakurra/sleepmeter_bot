@@ -1,4 +1,4 @@
-from datetime import time
+from datetime import date, time
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -85,6 +85,7 @@ async def get_statistics(
     period: StatisticsPeriod = "week",
     year: int | None = None,
     month: int | None = None,
+    week_start: date | None = None,
 ):
     """Возвращает статистику сна за календарный период."""
 
@@ -100,6 +101,7 @@ async def get_statistics(
             period=period,
             year=year,
             month=month,
+            week_start=week_start,
         )
     except UserNotFoundError as error:
         raise HTTPException(

@@ -13,10 +13,20 @@ import type { StatisticsPeriod } from "./types/api";
 import styles from "./styles/App.module.css";
 import "./styles/tokens.css";
 
+function localIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 export function App() {
   const telegram = getTelegramWebApp();
   const now = new Date();
   const [period, setPeriod] = useState<StatisticsPeriod>("week");
+  const [weekStart, setWeekStart] = useState(() => {
+    const currentWeek = new Date();
+    currentWeek.setHours(0, 0, 0, 0);
+    currentWeek.setDate(currentWeek.getDate() - ((currentWeek.getDay() + 6) % 7));
+    return localIsoDate(currentWeek);
+  });
   const [month, setMonth] = useState({
     year: now.getFullYear(),
     month: now.getMonth() + 1,
@@ -33,7 +43,7 @@ export function App() {
     error: statisticsError,
     loading: statisticsLoading,
     reload: reloadStatistics,
-  } = useStatistics(period, month.year, month.month);
+  } = useStatistics(period, month.year, month.month, weekStart);
 
   useEffect(() => {
     telegram.ready();
@@ -62,8 +72,10 @@ export function App() {
       <PeriodSelector
         period={period}
         monthValue={month}
+        weekStart={weekStart}
         onPeriodChange={setPeriod}
         onMonthChange={setMonth}
+        onWeekChange={setWeekStart}
       />
 
       {Boolean(profileError) && (

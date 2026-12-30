@@ -51,6 +51,7 @@ class StatisticsApplicationService:
         period: StatisticsPeriod,
         year: int | None = None,
         month: int | None = None,
+        week_start: date | None = None,
     ) -> StatisticsResult:
         """Возвращает записи и summary за календарный период пользователя."""
 
@@ -62,9 +63,12 @@ class StatisticsApplicationService:
             if period == "week":
                 if year is not None or month is not None:
                     raise ValueError("Для недели нельзя передавать год или месяц")
-                date_from, date_to = get_calendar_week_dates(user.utc_offset)
+                date_from, date_to = get_calendar_week_dates(
+                    user.utc_offset,
+                    week_start=week_start,
+                )
             elif period == "month":
-                if (year is None) != (month is None):
+                if (year is None) != (month is None) or week_start is not None:
                     raise ValueError("Год и месяц должны передаваться вместе")
                 date_from, date_to = get_calendar_month_dates(
                     user.utc_offset,

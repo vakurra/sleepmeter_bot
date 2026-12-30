@@ -6,6 +6,7 @@ export function useStatistics(
   period: StatisticsPeriod,
   year: number,
   month: number,
+  weekStart: string,
 ) {
   const [statistics, setStatistics] = useState<Statistics | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -25,6 +26,7 @@ export function useStatistics(
           period,
           period === "month" ? year : undefined,
           period === "month" ? month : undefined,
+          period === "week" && !isCurrentWeek(weekStart) ? weekStart : undefined,
           controller.signal,
         ),
       );
@@ -37,7 +39,7 @@ export function useStatistics(
         setLoading(false);
       }
     }
-  }, [month, period, year]);
+  }, [month, period, weekStart, year]);
 
   useEffect(() => {
     void reload();
@@ -45,4 +47,13 @@ export function useStatistics(
   }, [reload]);
 
   return { statistics, error, loading, reload };
+}
+
+function isCurrentWeek(weekStart: string): boolean {
+  const now = new Date();
+  const currentWeekStart = new Date(now);
+  currentWeekStart.setHours(0, 0, 0, 0);
+  currentWeekStart.setDate(currentWeekStart.getDate() - ((currentWeekStart.getDay() + 6) % 7));
+  const currentWeekIso = `${currentWeekStart.getFullYear()}-${String(currentWeekStart.getMonth() + 1).padStart(2, "0")}-${String(currentWeekStart.getDate()).padStart(2, "0")}`;
+  return currentWeekIso === weekStart;
 }

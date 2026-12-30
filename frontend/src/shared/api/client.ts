@@ -115,6 +115,7 @@ export function getStatistics(
   period: StatisticsPeriod,
   year?: number,
   month?: number,
+  weekStart?: string,
   signal?: AbortSignal,
 ): Promise<Statistics> {
   const params = new URLSearchParams({ period });
@@ -122,6 +123,7 @@ export function getStatistics(
     params.set("year", String(year));
     params.set("month", String(month));
   }
+  if (period === "week" && weekStart) params.set("week_start", weekStart);
   return apiRequest<Statistics>(`/api/statistics?${params}`, { signal });
 }
 

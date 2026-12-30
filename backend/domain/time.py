@@ -68,13 +68,19 @@ def get_period_dates(
 def get_calendar_week_dates(
     utc_offset: int,
     *,
+    week_start: date | None = None,
     now: datetime | None = None,
 ) -> tuple[date, date]:
-    """Возвращает границы текущей локальной календарной недели."""
+    """Возвращает границы выбранной локальной календарной недели."""
 
     local_date = get_local_date(utc_offset, now=now)
-    week_start = local_date - timedelta(days=local_date.weekday())
-    return week_start, week_start + timedelta(days=6)
+    current_week_start = local_date - timedelta(days=local_date.weekday())
+    selected_week_start = current_week_start if week_start is None else week_start
+    if selected_week_start.weekday() != 0:
+        raise ValueError("Неделя должна начинаться с понедельника")
+    if selected_week_start > current_week_start:
+        raise ValueError("Статистика за будущую неделю недоступна")
+    return selected_week_start, selected_week_start + timedelta(days=6)
 
 
 def get_calendar_month_dates(
