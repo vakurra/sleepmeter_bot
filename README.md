@@ -11,7 +11,7 @@ Somnus — бесплатный Telegram-бот для ведения дневн
 
 ## Ссылка на бот
 
-`https://t.me/sleepmeter_bot`
+https://t.me/sleepmeter_bot
 
 ## Кому подойдёт Somnus
 
